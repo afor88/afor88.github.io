@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сибирский тур — туры в сердце тайги</title>
+<style>
+  :root {
+    --pine: #1b3a2f;
+    --moss: #2e5d4b;
+    --sand: #f3ead7;
+    --stone: #6b6b6b;
+    --gold: #b8893a;
+    --ink: #2a2a2a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    color: var(--ink);
+    background: var(--sand);
+    line-height: 1.65;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  header {
+    background: var(--pine);
+    color: var(--sand);
+    text-align: center;
+    padding: 64px 24px 48px;
+  }
+  header .kicker {
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    font-size: 13px;
+    color: var(--gold);
+    margin-bottom: 18px;
+  }
+  header h1 {
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: 0.04em;
+  }
+  header .sub {
+    margin-top: 16px;
+    font-style: italic;
+    font-size: 18px;
+    color: #d8cfb8;
+  }
+
+  .lead {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+  .lead h2 {
+    font-size: 30px;
+    margin-bottom: 20px;
+    color: var(--pine);
+  }
+  .lead p { font-size: 18px; max-width: 640px; margin: 0 auto; }
+
+  .section-title {
+    text-align: center;
+    font-size: 22px;
+    color: var(--moss);
+    margin: 48px 0 8px;
+    letter-spacing: 0.08em;
+  }
+  .divider {
+    width: 44px; height: 2px; background: var(--gold);
+    margin: 12px auto 32px;
+  }
+
+  .cards { display: grid; grid-template-columns: 1fr; gap: 48px; }
+  @media (min-width: 720px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e4dcc8;
+    border-radius: 2px;
+    padding: 0 0 28px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .card .num {
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    color: var(--gold);
+    margin: 24px 24px 10px;
+  }
+  .card h3 {
+    font-size: 21px;
+    color: var(--pine);
+    margin-bottom: 14px;
+    line-height: 1.3;
+    padding: 0 24px;
+  }
+  .card .body { padding: 0 24px; flex: 1; }
+  .card p { font-size: 15px; color: #4a4a4a; }
+  .card ul {
+    list-style: none;
+    margin: 18px 0 14px;
+    font-size: 15px;
+  }
+  .card li {
+    padding-left: 18px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .card li::before {
+    content: "—";
+    position: absolute; left: 0; color: var(--gold);
+  }
+  .tag {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--stone);
+    border-top: 1px solid #e4dcc8;
+    padding: 14px 24px 0;
+    margin-top: 16px;
+  }
+
+  /* ===== Карусель ===== */
+  .carousel { position: relative; height: 200px; background: #e8e2d2; }
+  .carousel .slides { position: relative; height: 100%; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; letter-spacing: 0.04em; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.45);
+    opacity: 0; transition: opacity .55s ease;
+    cursor: grab;
+  }
+  .slide.active { opacity: 1; }
+  .slide.grabbing { cursor: grabbing; }
+  /* Три градиентные заглушки — по теме тура */
+  .slide-01-a { background: #1a1a1a url('image-1.jpeg') center / cover no-repeat; }
+  .slide-01-b { background: #1a1a1a url('image-2.jpeg') center / cover no-repeat; }
+  .slide-01-c { background: #1a1a1a url('image-3.jpeg') center / cover no-repeat; }
+  .slide-02-a { background: #1a1a1a url('image-4.jpeg') center / cover no-repeat; }
+  .slide-02-b { background: #1a1a1a url('image-5.jpeg') center / cover no-repeat; }
+  .slide-02-c { background: #1a1a1a url('image-6.jpeg') center / cover no-repeat; }
+  .slide-03-a { background: #1a1a1a url('image-7.jpeg') center / cover no-repeat; }
+  .slide-03-b { background: #1a1a1a url('image-8.jpeg') center / cover no-repeat; }
+  .slide-03-c { background: #1a1a1a url('image-9.jpeg') center / cover no-repeat; }
+
+  .carousel .caption {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 10px 14px;
+    font-size: 12px; letter-spacing: 0.06em;
+    color: #f3ead7; background: linear-gradient(transparent, rgba(0,0,0,.72));
+    text-align: center;
+  }
+  .carousel button {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px;
+    border: none; border-radius: 50%;
+    background: rgba(255,255,255,.88); color: var(--pine);
+    font-size: 18px; line-height: 1;
+    cursor: pointer; z-index: 3;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .carousel button:hover { background: #fff; }
+  .carousel .prev { left: 10px; }
+  .carousel .next { right: 10px; }
+  .carousel .dots {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 3;
+    list-style: none;
+  }
+  .carousel .dots button {
+    position: static; top: auto; transform: none;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,.6); font-size: 0;
+    box-shadow: none; padding: 0;
+  }
+  .carousel .dots button.active { background: var(--gold); }
+
+  .honesty {
+    background: var(--pine);
+    color: var(--sand);
+    margin: 72px 0 0;
+    padding: 64px 24px;
+    text-align: center;
+  }
+  .honesty h2 {
+    font-size: 26px;
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+  .honesty ul {
+    max-width: 620px; margin: 0 auto 24px; list-style: none;
+  }
+  .honesty li {
+    padding: 10px 0;
+    border-bottom: 1px solid #3a5a4c;
+    font-size: 16px;
+  }
+  .honesty .note { font-style: italic; color: #c9bda0; }
+
+  .cta {
+    text-align: center;
+    padding: 72px 24px;
+  }
+  .cta h2 {
+    font-size: 28px;
+    color: var(--pine);
+    margin-bottom: 16px;
+  }
+  .cta p { max-width: 560px; margin: 0 auto 28px; font-size: 17px; }
+  .phone {
+    font-size: 34px;
+    font-weight: bold;
+    color: var(--pine);
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+  }
+  .links { font-size: 14px; color: var(--stone); margin-bottom: 30px; }
+  .btn {
+    display: inline-block;
+    background: var(--pine);
+    color: var(--sand);
+    padding: 15px 38px;
+    font-family: inherit;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+  .btn:hover { background: var(--moss); }
+
+  footer {
+    border-top: 1px solid #e4dcc8;
+    text-align: center;
+    padding: 32px 24px;
+    font-size: 13px;
+    color: var(--stone);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="kicker">Сибирский тур</div>
+    <h1>Сибирь — это не просто точка на карте.</h1>
+    <div class="sub">Туры в сердце тайги</div>
+  </div>
+</header>
+
+<section class="lead">
+  <div class="container">
+    <h2>Место, где ты по-настоящему чувствуешь себя живым</h2>
+    <p>Слышишь, как ветер шепчет сквозь вековые сосны. Видишь, как солнце зажигает гладь реки. И понимаешь: мир куда больше, чем кажется из окна города.</p>
+    <p style="margin-top:14px">Мы открываем эту дикую, величественную красоту в трёх форматах. Выбирай тот, что откликается в сердце.</p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="section-title">Три пути в тайгу</div>
+  <div class="divider"></div>
+
+  <div class="cards">
+
+    <!-- ===== 01 Дикая тропа ===== -->
+    <article class="card">
+      <div class="carousel" data-carousel="01">
+        <div class="slides">
+          <div class="slide slide-01-a active" data-slide="0">Сплав на байдарках по таёжной реке</div>
+          <div class="slide slide-01-b" data-slide="1">Ночёвка под звёздным небом</div>
+          <div class="slide slide-01-c" data-slide="2">Медведь у угощения — под присмотром егерей</div>
+        </div>
+        <button class="prev" aria-label="Назад">‹</button>
+        <button class="next" aria-label="Вперёд">›</button>
+        <ul class="dots">
+          <li><button data-go="0" class="active" aria-label="Слайд 1"></button></li>
+          <li><button data-go="1" aria-label="Слайд 2"></button></li>
+          <li><button data-go="2" aria-label="Слайд 3"></button></li>
+        </ul>
+        <div class="caption">Дикая тропа · водный поход и тайга</div>
+      </div>
+
+      <div class="num">01 · Дикая тропа</div>
+      <h3>Водный поход и встреча с тайгой</h3>
+      <div class="body">
+        <p>Ты идёшь по лесам Сибири, ночуешь в палатке под звёздным небом, а днём скользишь по воде на байдарке, вдыхая запах хвои и свободы.</p>
+        <p>Главная фишка — возможность в безопасных, контролируемых условиях под руководством опытных егерей покормить диких животных. Ты наблюдаешь, как медведь осторожно подходит к угощению, и понимаешь: ты не турист. Ты — гость в их мире.</p>
+        <ul>
+          <li>Сплав на байдарках по таёжной реке</li>
+          <li>Ночёвка в палатке под звёздным небом</li>
+          <li>Кормление диких животных с опытным егерем</li>
+        </ul>
+      </div>
+      <div class="tag">Тем, кто ищет адреналин, настоящие эмоции и хочет увидеть тайгу изнутри.</div>
+    </article>
+
+    <!-- ===== 02 Изба в глуши ===== -->
+    <article class="card">
+      <div class="carousel" data-carousel="02">
+        <div class="slides">
+          <div class="slide slide-02-a active" data-slide="0">Тёплая изба, дрова в печи</div>
+          <div class="slide slide-02-b" data-slide="1">Рыбалка на утренней заре</div>
+          <div class="slide slide-02-c" data-slide="2">Охота с наставником по следу</div>
+        </div>
+        <button class="prev" aria-label="Назад">‹</button>
+        <button class="next" aria-label="Вперёд">›</button>
+        <ul class="dots">
+          <li><button data-go="0" class="active" aria-label="Слайд 1"></button></li>
+          <li><button data-go="1" aria-label="Слайд 2"></button></li>
+          <li><button data-go="2" aria-label="Слайд 3"></button></li>
+        </ul>
+        <div class="caption">Изба в глуши · жизнь по законам леса</div>
+      </div>
+
+      <div class="num">02 · Изба в глуши</div>
+      <h3>Жизнь по законам леса</h3>
+      <div class="body">
+        <p>Никаких Wi-Fi, доставки и будильников. Только глухой лес, тёплая изба, треск дров в печи и тишина, в которой слышно собственные мысли.</p>
+        <p>Ты сам готовишь еду, сам поддерживаешь уют — и именно в этом раскрывается особая прелесть: ты снова чувствуешь связь с землёй и простыми вещами. Рыбалка на утренней заре, когда туман стелется над рекой, и охота с наставником, знающим каждый след, — это не про добычу. Это про умение быть частью природы.</p>
+        <ul>
+          <li>Тёплая изба и дрова в печи</li>
+          <li>Рыбалка на утренней заре</li>
+          <li>Охота с наставником по следам зверя</li>
+        </ul>
+      </div>
+      <div class="tag">Тем, кто устал от суеты и хочет вернуть ощущение настоящей, неторопливой жизни.</div>
+    </article>
+
+    <!-- ===== 03 Комфорт ===== -->
+    <article class="card">
+      <div class="carousel" data-carousel="03">
+        <div class="slides">
+          <div class="slide slide-03-a active" data-slide="0">Номер с панорамным видом на тайгу</div>
+          <div class="slide slide-03-b" data-slide="1">Ресторан из местных продуктов</div>
+          <div class="slide slide-03-c" data-slide="2">Экскурсия с легендами тайги</div>
+        </div>
+        <button class="prev" aria-label="Назад">‹</button>
+        <button class="next" aria-label="Вперёд">›</button>
+        <ul class="dots">
+          <li><button data-go="0" class="active" aria-label="Слайд 1"></button></li>
+          <li><button data-go="1" aria-label="Слайд 2"></button></li>
+          <li><button data-go="2" aria-label="Слайд 3"></button></li>
+        </ul>
+        <div class="caption">Комфорт · курорт в сердце Сибири</div>
+      </div>
+
+      <div class="num">03 · Комфорт</div>
+      <h3>Курорт в сердце Сибири</h3>
+      <div class="body">
+        <p>Всё, что ты любишь в отдыхе — но на фоне захватывающих сибирских пейзажей. Уютные номера, спа, ресторан с блюдами из местных продуктов, прогулки по оборудованным маршрутам и экскурсии, где гиды рассказывают легенды тайги так, что мурашки бегут по коже.</p>
+        <p>Здесь ты получаешь максимум впечатлений без компромиссов в комфорте.</p>
+        <ul>
+          <li>Уютные номера и спа</li>
+          <li>Ресторан из местных продуктов</li>
+          <li>Экскурсии с легендами тайги</li>
+        </ul>
+      </div>
+      <div class="tag">Семье, паре и всем, кто хочет прикоснуться к Сибири бережно, но полноценно.</div>
+    </article>
+
+  </div>
+</section>
+
+<section class="honesty">
+  <div class="container">
+    <h2>Сибирь не терпит фальши</h2>
+    <p style="margin-bottom:20px;font-style:italic">Честно о каждом туре</p>
+    <ul>
+      <li><strong>Дикая тропа</strong> — ночью будет по-настоящему прохладно.</li>
+      <li><strong>Изба в глуши</strong> — придётся поработать руками.</li>
+      <li><strong>Комфорт</strong> — медведей в двух шагах от террасы вы не увидите.</li>
+    </ul>
+    <p class="note">Но именно в этой честности — её сила.</p>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container">
+    <h2>Бронируй тур прямо сейчас</h2>
+    <p>Выбери свой путь в сердце Сибири. Позволь себе испытать то, о чём потом хочется рассказывать снова и снова. Мест в группах немного: мы делаем ставку не на поток, а на глубину впечатлений.</p>
+    <div class="phone">+7 (985) 958-97-34</div>
+    <div class="links">сибтур.рф · Telegram и WhatsApp по этому номеру</div>
+    <a class="btn" href="tel:+79859589734">Забронировать тур</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">Сибирский тур · сибтур.рф · +7 (985) 958-97-34</div>
+</footer>
+
+<script>
+(function () {
+  var carousels = document.querySelectorAll('.carousel');
+
+  carousels.forEach(function (wrap) {
+    var slides = wrap.querySelectorAll('.slide');
+    var prevBtn = wrap.querySelector('.prev');
+    var nextBtn = wrap.querySelector('.next');
+    var dots = wrap.querySelectorAll('.dots button');
+    var current = 0;
+    var timer = null;
+    var INTERVAL = 5000;
+
+    function goTo(i) {
+      if (i < 0) i = slides.length - 1;
+      if (i >= slides.length) i = 0;
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = i;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+
+    function start() {
+      stop();
+      timer = setInterval(next, INTERVAL);
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    prevBtn.addEventListener('click', function () { prev(); start(); });
+    nextBtn.addEventListener('click', function () { next(); start(); });
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(parseInt(d.getAttribute('data-go'), 10));
+        start();
+      });
+    });
+
+    // Свайп для тач-экранов
+    var slidesBox = wrap.querySelector('.slides');
+    var startX = null;
+    slidesBox.addEventListener('touchstart', function (e) {
+      startX = e.touches[0].clientX;
+      stop();
+    }, { passive: true });
+    slidesBox.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) {
+        if (dx < 0) next(); else prev();
+      }
+      start();
+    }, { passive: true });
+    slidesBox.addEventListener('touchcancel', function () {
+      startX = null; start();
+    });
+
+    // Пауза при наведении и фокусе с клавиатуры
+    wrap.addEventListener('mouseenter', stop);
+    wrap.addEventListener('mouseleave', start);
+    wrap.addEventListener('focusin', stop);
+    wrap.addEventListener('focusout', start);
+
+    start();
+  });
+})();
+</script>
+
+</body>
+</html>
